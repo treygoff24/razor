@@ -2,6 +2,31 @@
 
 What changed in each Razor release. Configuration and the other pages in docs describe each feature in full.
 
+## 0.12.0 (30 November 2026)
+
+Before updating: `/daybreak` and the `daybreak` input field are gone; use `/cyber` and `cyber`. Daybreak now runs only on a cyber sign-in, so if you used it, run `razor login chatgpt --cyber` once on each server after updating (your ordinary ChatGPT sign-in stays as it is), and turn cyber mode on again in sessions that had Daybreak on.
+
+What most people will notice: cyber mode, one switch per session for both labs' trusted cyber access, and a warning before the server's Claude sign-in ends.
+
+### New
+
+- Razor warns, in the terminal's status and the apps, when the server's stored Claude sign-in will probably end within three days, naming the date and how to sign in again (Models and sign-in).
+- Cyber mode: one switch per session, off by default, runs it on your labs' trusted cyber access: Anthropic's (with the model `mythos`) and OpenAI's Daybreak. Turn it on with `/cyber`, by picking `mythos` or `daybreak`, or by answering yes when an agent asks; `/cyber off` ends it at the next turn. With one lab signed in, that one turns on; status shows "Cyber mode" with the labs that applied. Helpers inherit it, here and on paired servers that have their own cyber sign-in, and turning it off reaches them at their next turn. Only the person whose sign-ins the session uses can turn it on or send a turn that runs on Anthropic's; standups never use it (Models and sign-in).
+- `razor login claude --cyber` and `razor login chatgpt --cyber` make each lab's cyber sign-in, kept apart from the ordinary ones: your ordinary ChatGPT sign-in stays, even for the same account.
+
+### Changed
+
+- `/daybreak` is replaced by `/cyber`, and Daybreak runs only on the cyber ChatGPT sign-in. **For scripts and apps sending input or reading status:** the `daybreak` field is replaced by `cyber`.
+- Agents' searches with ripgrep 16 or later, Razor's bundled `rg` included, now use four threads each by default, where ripgrep 16 chose twelve on a 24-core server (set RIPGREP_THREADS yourself to change it). With twelve searches at once on that server, other programs' p95 latency fell by about a quarter and the searches took about the same time.
+
+### Fixed
+
+- A Claude turn ended by an expired, revoked or missing sign-in now says how to sign in again, and Claude's refusals are read from the Agent SDK's typed errors instead of from message text.
+- GPT keeps the last known context size when OpenAI sends a reply without usage, so the context meter no longer drops to zero.
+- Escape in the terminal skips sessions it shows as idle. When the terminal knows which turn is running, a delayed Escape cannot stop a later turn.
+- Skill updates run on the Node that Razor's installer put in place, not the first `npx` on the server's PATH.
+- A server with people, refusing to pair, now says it does not pair with another server, where it said it pairs only with apps.
+
 ## 0.11.0 (30 November 2026)
 
 Before updating: this release refuses settings it used to ignore, and a server holding them does not start. Delete `address` under `[server]`, and `address` and `key` under `[remote]`, keeping the paired server's name there as `server`. A server with `[people]` that is also paired with another server does not start either, and `razor devices remove` needs the server running, so remove each such pair with `razor devices remove <name>` before updating. If you already updated and the server does not start, take `[people]` out of the settings for now, start the server, remove every pair with another server, then put `[people]` back (Troubleshooting). If your settings set `[claude] usage_file`, set `[server] realm` in this home's own settings to the file's account group, or the Claude meters read from that file, and the account rotation they drive, stop (Configuration). The phone and Mac apps from before this release cannot open channels, which replace chats with several agents, so update the app first. On a Mac, run `razor install` once for each Razor home after updating, if you skipped it for 0.9.0.
