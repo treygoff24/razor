@@ -22,7 +22,7 @@ What most people will notice: each agent wears its model's creature, and Gemini 
 - Gemini on Antigravity runs at Antigravity's full auto-approve, `--dangerously-skip-permissions`, so it asks no permission questions; Razor used to allow them during a turn and refuse them between turns (Models).
 - The starter pack's impeccable skill is its maker's 4.13.0.
 - The copy of Antigravity that Razor downloads is 1.5.21.
-- Releases ship Cua Driver 0.70.7, Cua's newest, in place of 0.69.0: a background click on a Mac before macOS 27 lands on the point it names, Mac window lists mark the screen-sharing indicator and no longer call a cursor on another Space visible, it can attach to a signed-in Brave profile, and on Linux an app opened through a launcher is found by its window and keys are refused while another program holds the keyboard. agent-browser 0.45.0 stays, its newest.
+- Releases ship Cua Driver 0.71.1, Cua's newest, in place of 0.69.0: background typing and key presses on a Mac can opt to go through while the screen is locked, capturing a Mac display that is off wakes it or refuses with `display_asleep`, an isolated browser launch on a Mac no longer steals focus, a background click on a Mac before macOS 27 lands on the point it names, Mac window lists mark the screen-sharing indicator and no longer call a cursor on another Space visible, it can attach to a signed-in Brave profile, and on Linux an app opened through a launcher is found by its window and keys are refused while another program holds the keyboard. agent-browser 0.45.0 stays, its newest.
 
 ### Fixed
 
