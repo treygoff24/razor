@@ -2,6 +2,49 @@
 
 What changed in each Razor release. Configuration and the other pages in docs describe each feature in full.
 
+## 0.13.0 (2 December 2026)
+
+Before updating: three avatar settings that 0.12.0 accepted now stop the server. Remove `pool` from each `[brand.avatars]` entry (0.12.0's `agent-avatar` skill wrote it on every avatar it installed), rename a custom avatar that uses a built-in creature's name, such as `owl`, and give each resident its own `avatar`.
+
+What most people will notice: each agent wears its model's creature, and Gemini on Antigravity uses Razor's tools and your MCP tools, with its steps shown in the apps.
+
+### New
+
+- **For apps:** direct session rows carry a per-person `unread` flag. Use `PUT /v1/sessions/{id}/seen?read=true` when a conversation opens or shows new output in the foreground, and `?unread=true` to mark it unread. Attaching to the session stream no longer counts as a look.
+- Each session's creature follows its model: Opus, Sonnet, Haiku, Fable, Sol, Terra, Luna and Astra each have their own, and any other model draws a stable one from the built-in pool, so switching a session's model changes its face unless you or its resident chose one. A helper wears its own model's creature, not its root's. `/avatar <name>` takes any built-in creature or custom avatar; the creatures `points`, `plumb`, `compass`, `sunup` and `acty` are kept for residents, a resident's `avatar` may be any name, and no two residents share one. **For apps:** the server resolves each avatar and sends it on agent rows, details, deliveries and Live Activities (Configuration).
+- The starter skill `agent-avatar` can draw an avatar by hand on a 33-pixel grid, so an agent without image generation can make one and a resident can draw its own face; generating a picture is its second route.
+- **For apps:** a view's group holds a resident thread when it names the thread's session id, so the apps can file a thread into a project; it leaves its resident in that view and returns when the match is removed. Folder and repository matches still leave resident threads with their residents, and threads you never spoke in stay out of groups. In the terminal, `/group` on a resident thread or one of its helpers files the thread, not its resident.
+- **For apps:** `POST /v1/sessions/{id}/context` with `{"window": <tokens>}` sets a session's context window from its next request, above 0; the handover point stays the same share of it. It answers `{"entry": N}`, or `{}` if the window already is that (Concepts).
+- **For apps:** on Antigravity, each step Gemini's own harness runs (reading or editing a file, running a command, searching) is a live `stepping` line when it begins and a `step` entry when it ends, both carrying the same `step` id, with its tool, kind, one line of input and outcome; its thinking is recorded as `thinking` entries, as on the other routes. Each step used to be a one-line `notice` no app drew, and its thinking was shown live only (API).
+
+### Changed
+
+- Gemini on Antigravity runs at Antigravity's full auto-approve, `--dangerously-skip-permissions`, so it asks no permission questions; Razor used to allow them during a turn and refuse them between turns (Models).
+- The starter pack's impeccable skill is its maker's 4.13.0.
+- The copy of Antigravity that Razor downloads is 1.5.21.
+- Releases ship Cua Driver 0.70.7, Cua's newest, in place of 0.69.0: a background click on a Mac before macOS 27 lands on the point it names, Mac window lists mark the screen-sharing indicator and no longer call a cursor on another Space visible, it can attach to a signed-in Brave profile, and on Linux an app opened through a launcher is found by its window and keys are refused while another program holds the keyboard. agent-browser 0.45.0 stays, its newest.
+
+### Fixed
+
+- A Gemini session on your Google subscription hands over by 450,000 tokens even when you set a larger window or threshold, and a turn that passes that point is stopped there and carried on in the fresh context, so Antigravity no longer summarises the conversation itself near 512,000 tokens before Razor's rebuild (Concepts).
+- Gemini on Antigravity now uses Razor's own tools: it sets its headline and delivers files with `deliver` instead of handing you a `file://` link, and no longer tries to run Razor's tools as `razor` shell commands. It keeps `agent`, `message` and Razor's other tools however many MCP tools you set up, and can use an MCP tool, such as Jump's or Aside's, in the turn it finds it: it finds them with `mcp_search` and calls them through `call_mcp_tool` (Models).
+- An MCP server named `razor`, or whose name holds `__` or ends in `_`, no longer connects, and a tool of your own can no longer take a name starting `mcp__`: either could make a model's call to one MCP tool run Razor's own tool or another server's (Configuration).
+- A Gemini session on Antigravity runs the model it shows: it could run Antigravity's default model instead, because Razor set the thinking level while Antigravity was still switching the model (Models).
+- The server starts listening without waiting on the ChatGPT, Claude and Google sign-in checks, which now run side by side in the background for up to 30 seconds. Until Google's check answers, a Gemini model uses your Google sign-in, not `GEMINI_API_KEY`; the key is used once Razor knows the `agy` it would run is signed out, or that no `agy` recent enough to use is installed. A check that answers late no longer undoes a sign-in made while it ran.
+- In cyber mode on the ChatGPT cyber sign-in, a GPT helper whose model has no Daybreak no longer starts and then fails every turn with a bare HTTP 403: the start is refused, in a sentence naming the models Daybreak is live for (an ordinary model name goes unchecked when `[responses] base_url` sends the ChatGPT sign-in elsewhere), and the `agent` tool's `cyber` false starts a helper with cyber mode off. A cyber-mode start that read OpenAI's catalog lists those models in the session's startup text, and a model request OpenAI refuses now shows OpenAI's reason (Models and sign-in).
+- **For scripts reading the status stream:** a server's entry carries `active_calls` again (dropped in 0.11.0), so the release pack's idle restart waits out a live call.
+- When a voice call drops or is ended by anything other than your own End, the unsent words that would normally go to the agent are handed over instead of staying only in the call's record, and the existing filters still apply. A held call, your own End, a revoked phone and a server stop still hand nothing over.
+- While Away or in answering hours, a question is handed to the agent answering for you even when the machine's clock steps back, and stays on the same answering thread when answering hours begin during an Away; a question asked at such a moment was neither handed over nor held.
+- A question an agent asks with `message` reaches your phone, or is spoken on a live call, only once it was asked successfully.
+- A session whose record write cannot be confirmed shows as stuck, where it stayed working.
+- In the terminal, `/group` on a helper whose parent has settled files what the agents list shows as its root, not the resident thread above it.
+- A message you queue for Gemini on Antigravity while a turn is cut for handover is delivered as a new prompt, not folded into the conversation's history.
+
+### Removed
+
+- `pool` on a `[brand.avatars]` entry: new sessions no longer draw custom avatars at random; give one with `/avatar` or a resident's `avatar`.
+- The sentence on the apps' home: a schedule named `status` no longer writes it and is an ordinary schedule, so its runs show in the resident's next wake and its day's runs like any other's. If you kept one only for that sentence, take it out of your configuration; until you do, an app from before this change still shows its newest run's last reply.
+
 ## 0.12.0 (30 November 2026)
 
 Before updating: `/daybreak` and the `daybreak` input field are gone; use `/cyber` and `cyber`. Daybreak now runs only on a cyber sign-in, so if you used it, run `razor login chatgpt --cyber` once on each server after updating (your ordinary ChatGPT sign-in stays as it is), and turn cyber mode on again in sessions that had Daybreak on.
