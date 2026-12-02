@@ -2,6 +2,25 @@
 
 What changed in each Razor release. Configuration and the other pages in docs describe each feature in full.
 
+## 0.14.0 (2 December 2026)
+
+Before updating: agents now post Folio visuals, and only the iPhone and Mac apps at build 3214 or later and this release's terminal app show them. Older apps and the Android app show nothing for a visual, not even its text. Update the apps first (Mac build 3214 and iPhone build 3219 are on TestFlight), or set `visuals = false` on a server whose people use an older app or Android.
+
+What most people will notice: agents show charts, tables, comparisons, checklists and forms as Folio visuals, drawn in the iPhone and Mac apps and in the terminal.
+
+### New
+
+- Folio visuals. An agent posts a chart, table, diagram, comparison, checklist, calculator or form to its session's feed with the `visual` tool, and can replace one it posted with a newer revision. Razor checks each visual with Folio before posting, so one that fails the check is never shown. A visual's Send button returns its values to the agent; a Run button starts a program the agent bound to it, on your press only. A question from a top-level session can carry a visual as its page, answered by tapping one of the question's options. `visuals` is on by default and takes effect at the next turn; `visuals = false` takes the tool and the question page away (Configuration).
+- The terminal app draws a visual in a session or a channel at the view's width, from 20 to 240 columns, and draws it again when the window resizes. It shows a visual and cannot press its controls. It shows the visual's text instead when the visual cannot be drawn there or could not be fetched, and tries a failed fetch once more when the server answers again or the visual comes back on screen.
+- The starter skill `folio` teaches agents to write, check, post and replace a visual, and `razor help visual` prints the manifest format and Folio's notation.
+- **For apps:** a press on a visual's control is `POST /v1/sessions/{id}/visuals/taps`, on a question's page `POST /v1/sessions/{id}/asks/{entry}/taps`, and on a channel line `POST /v1/channels/{id}/visuals/{line}/taps` (Scripting).
+
+### Changed
+
+- Razor's startup text tells agents to put several numbers side by side, and anything you would compare, tick off, adjust, play with or run, in a visual instead of a Markdown table or a drawing in text, and to ask options you pick from as a question.
+- **For app builders:** `scripts/apple-network.sh` builds the Apple network archives as cargo's own static libraries, not one merged object, so an app's linker strips the code it does not use. The merged object made the iPhone app and each of its four extensions carry the whole library: 12.3 MB more download and 30 MB more installed.
+- Releases ship Cua Driver 0.72.0, Cua's newest, in place of 0.71.1: `type_text` can type text literally, without stripping trailing tags, a click reaches web content that does not offer a press action, replies from deeply nested browser pages arrive instead of timing out, `browser_download` takes a timeout, and on Linux typing keeps its case with Caps Lock on. agent-browser 0.45.0 and Claude Agent SDK 0.3.334 stay, their newest; 0.13.0's downloads already had that SDK, though its notes did not say so.
+
 ## 0.13.0 (2 December 2026)
 
 Before updating: three avatar settings that 0.12.0 accepted now stop the server. Remove `pool` from each `[brand.avatars]` entry (0.12.0's `agent-avatar` skill wrote it on every avatar it installed), rename a custom avatar that uses a built-in creature's name, such as `owl`, and give each resident its own `avatar`.
