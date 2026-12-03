@@ -2,6 +2,34 @@
 
 What changed in each Razor release. Configuration and the other pages in docs describe each feature in full.
 
+## 0.15.0 (3 December 2026)
+
+Before updating: someone who uses Gemini on their own Google AI subscription from a named device types `/login google` there once after the update, which installs the Antigravity 1.5.23 Razor now needs; until then their Gemini sessions are refused with that instruction.
+
+What most people will notice: SubQ's Savant joins the model list with a 4,000,000-token context, and helpers, mail, tasks and provider failures behave more predictably.
+
+### New
+
+- SubQ Savant 1.4. Choose `subq` in `razor setup` to save `SUBQ_API_KEY`, then pick `savant` in the model list. A Savant session holds up to 4,000,000 tokens before it hands over; lower its window in model settings for earlier handovers (Models and sign-in).
+
+### Changed
+
+- A note can go to up to sixteen named agents at once, and the result says whether each one got it. A question or answer can name its question as `session#entry` as well as the `[session, entry]` pair.
+- A helper can claim and close a task in one write, and a comment on a closed task is added without rewriting it.
+- Provider retries share one 60-second wait budget per request: failed sends, server errors and brief rate limits back off together, a broken stream is replayed up to five times within it, and a stream the provider ends with a permanent refusal, such as an invalid request or a policy refusal, is not replayed: the request goes once instead of six times.
+- Releases ship Claude Agent SDK 0.3.335 in place of 0.3.334, and Cua Driver 0.73.0, Cua's newest, in place of 0.72.0: macOS modal panels show in window lists, a press that closes its own window no longer reports a failure, a dialog that interrupts an action tells the agent to redo it, and `set_value` on a native text field reaches the app. agent-browser 0.45.0 stays, its newest.
+- Gemini on a Google subscription uses Antigravity 1.5.23 when Razor downloads its own `agy`, in place of 1.5.21: long sessions keep summaries of finished commands rather than their whole output.
+- GPT's copied Codex tools are checked against Codex 0.173.0 (unchanged), and the exact id `gpt-6.2-astra` defaults to the 272,000-token window ChatGPT serves, not 500,000. The `astra` family name was already 272,000.
+- Skill updates use the skills CLI 1.10.0, which hardens what the unattended update clones and keeps older update records. The starter pack's impeccable skill is its maker's 4.13.1, which refuses a stale design engine.
+- The starter `cua-driver` skill reads Cua's guide with one `cua-driver call --text get_guide` command, and the `agent-browser` skill says only its core guide ships.
+
+### Fixed
+
+- Starting a helper on a paired server checks its folder and model before the helper is recorded, so a refused start leaves no helper behind. Two starts no longer wait on each other, and a start whose answer was lost is kept so you can still stop or discard it.
+- A closing entry or a resident's state note keeps up to 16 KiB instead of being refused for length; startup shows a whole-line excerpt with a pointer to the rest (Memory).
+- `recall` returns the readable entries next to the one asked for, skipping withdrawn entries and the provider's raw replay data, on this server and on paired ones.
+- Editing a closed task keeps the edit, and a claim is reported only when it was written.
+
 ## 0.14.0 (2 December 2026)
 
 Before updating: agents now post Folio visuals, and only the iPhone and Mac apps at build 3214 or later and this release's terminal app show them. Older apps and the Android app show nothing for a visual, not even its text. Update the apps first (Mac build 3214 and iPhone build 3219 are on TestFlight), or set `visuals = false` on a server whose people use an older app or Android.
