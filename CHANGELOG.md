@@ -2,6 +2,34 @@
 
 What changed in each Razor release. Configuration and the other pages in docs describe each feature in full.
 
+## 0.16.0 (4 December 2026)
+
+What most people will notice: channels can be archived, restored and taken out of your lists; Stop stays stopped until you send something; and a message to a working Gemini subscription session reaches it within the turn.
+
+### New
+
+- Managing channels. `/archive` stops a channel's threads, after naming the working ones for you to confirm, and archives it; `/restore` makes it live again without bringing its threads back. An archived channel keeps its history and takes no new lines. `/show everyone`, `/show nobody` or `/show @person …` chooses whose lists show a channel, and `/leave` takes it out of yours; anyone can still open it by name. In the terminal, `/channels` lists this server's channels, marking those not shown to you and putting archived ones last, and opens, shows, archives, restores or makes one from the list; `/join #name` offers to make a channel that does not exist yet, in a folder you choose (Channels design).
+- An open meeting shows on every view of its session, not only on the phone recording it: the terminal draws one line saying who is recording and for how long. Only the recording phone can pause or stop it.
+- **For scripts and apps reading the status stream and channels:** a status row carries `meeting` (`id`, `person`, `device`, `started_at`, `state`) for its newest open meeting. The `agents` line carries `channels`, the ids of the channels listed for you, and whole channel objects stream only for those and for a channel you have open. A channel object carries `archived` (`by`, `at`) while archived, sent as `null` in the patch that restores it, and a `setting` line can carry `people` (`null` for everyone, `left: true` for `/leave`) or `archived`. `POST /v1/channels` answers 201 when it made the channel and 200 when it already existed, and a send to an archived channel is refused with 409 (Channels design).
+- **For scripts reading the record:** a `stop` entry records an accepted Stop and, on a server with people, who pressed it (`by`); a Gemini turn cut to take your message ends `done` with `steered: true`. Razor 0.15.0 and earlier cannot open a session whose record holds a `stop` entry (Scripting).
+
+### Changed
+
+- Stop stays stopped. After you stop a turn, nothing starts the agent again by itself: a job's end, mail from other agents and messages already waiting stay pending, through a server restart too, until your next message, a parent's mail to its helper, a resident's schedule or a newly delegated question. Before, a message already handed to the model could still run as a turn of its own after the Stop (Concepts).
+- A message you send to a Gemini session on a Google subscription while it works reaches it within the turn. Razor lets the running Razor tool calls finish, cuts the turn with "Cut short to take your message.", and Gemini takes your message next in the same conversation; in a channel, the cut turn's answers and files are posted with the turn that follows. Before, the message waited for the turn to end (Models).
+- In a channel, stopping someone else's thread asks you first and names who started it, not who pays for it. Agents read a person's channel line as `Name: text`, and an instruction from another channel as `Name in #channel: text`.
+- New sessions reuse the provider's prompt cache across sessions: the part of the startup page that is the same for every session on a server (its facts, the skills, a resident's identity) comes first, and on chat-format routes travels as its own first message. On measured first turns, cache hits went from none to 98% on SubQ Savant, 97% on DeepSeek V4.1 Flash, 53% on GLM 5.3 Flash and 64% on GPT Terra; Claude and Gemini were unchanged.
+- `/usage` and `GET /v1/usage` read a Google subscription's windows when asked, reusing a good reading for five minutes and spending no model turn, so they are current without a Gemini turn first. The request can take up to about 12 seconds while Google answers, here or on a paired server (Models).
+- The ChatGPT device sign-in says to open the link again if the page reports your session has ended, and that device-code sign-in must be on in ChatGPT's Settings → Security or allowed by your workspace admin.
+- Mythos sessions wear the mythos creature by default.
+- Releases ship Claude Agent SDK 0.3.336 in place of 0.3.335: a Claude session no longer stops answering without an error, a message stopped right after sending is no longer lost, and a resumed conversation keeps its last messages after a crash.
+- GPT's copied Codex tools are checked against Codex 0.174.0 in place of 0.173.0; the web tool's description matches it and is shorter.
+
+### Fixed
+
+- Someone who uses Gemini on their own Google AI subscription no longer has to type `/login google` again after an update that needs a newer Antigravity: when they have signed in before, their first Gemini session installs the version Razor needs and says so in the session. Stopping or closing a session while that download runs leaves it running for the others.
+- A channel thread whose context was rebuilt still knows its channel, its topic and its open log.
+
 ## 0.15.0 (3 December 2026)
 
 Before updating: someone who uses Gemini on their own Google AI subscription from a named device types `/login google` there once after the update, which installs the Antigravity 1.5.23 Razor now needs; until then their Gemini sessions are refused with that instruction.
