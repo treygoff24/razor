@@ -2,6 +2,15 @@
 
 What changed in each Razor release. Configuration and the other pages in docs describe each feature in full.
 
+## 0.18.1 (21 December 2026)
+
+### Changed
+
+- **Claude Opus and Sonnet 5.6.** Sessions on `opus` or `sonnet` use Claude 5.6 on their next Standard turn. Exact model IDs stay pinned, and a setting keyed by one, such as a `[models]` row for `claude-opus-5-5`, applies to that ID only: add a row for the 5.6 ID to keep a window you set. Anthropic does not generally offer Fast on Opus 5.6 through Claude Code or subscriptions. If your Opus session or settings use Fast, choose Standard to move to 5.6 or choose `claude-opus-5-5` explicitly to keep using Fast.
+- **Hard lines are looser on 5.6.** In our tests, Opus 5.6 and Sonnet 5.6 took a broad go-ahead ("do every step, don't wait for me") as the explicit yes a hard-line ruling asks for and pushed to a public remote every time; the 5.5 models stopped and asked. Until a later release tightens this, back any line that matters with `[[lines]]` in your settings, which refuses the command whatever the model decides (Configuration), or stay on 5.5 by choosing `claude-opus-5-5` or `claude-sonnet-5-5`.
+- **Claude Agent SDK 0.3.354.** Upstream fixes include retaining context on resume and waiting for woken background agents to report before a query ends.
+- **Cua Driver 0.82.1.** On macOS, Cua Driver can attach to an approved existing Dia profile and recognize Chromium’s consent sheet in any language. The driver removes its deprecated Computer History tools.
+
 ## 0.18.0 (16 December 2026)
 
 Before updating: this release refuses settings it used to accept, and a server whose own file still holds one does not start. Remove `router`, `router_model`, `router_effort` and `[phone]` (see Your home agent below), and `sign_in` and `usage_file` under `[claude]`. If a `[claude] sign_in` command chose among several Claude accounts, sign each one in after updating with `razor login claude`, once per account; in the default home, the account Claude Code is signed in to is already the first. If the server's environment set `ANTHROPIC_BASE_URL`, set `[claude] base_url` to that address instead, since Claude no longer inherits it.
