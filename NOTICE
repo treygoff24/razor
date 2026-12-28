@@ -1,34 +1,42 @@
 The following files contain material from https://github.com/openai/codex,
-revision aa854dabf54e1dd6c2bda80653944b4f2c0672d7.
+revision 50c90d2e9294930c2a5ee77eb106498f1e2a096e.
 Copyright 2025 OpenAI, licensed under the Apache License 2.0 (see LICENSE-APACHE).
 Each file's path is relative to this repository's root; its upstream path, after the colon,
 is relative to the Codex repository root.
 
-src/profiles/typescript.rs: codex-rs/code-mode-protocol/src/json_schema_types.rs
+crates/engine/src/profiles/typescript.rs: codex-rs/code-mode-protocol/src/json_schema_types.rs
   Modified: bounded the input's size and recursion depth, merged the intersection case into the union loop, and checked property names without Codex's identifier helper.
-src/profiles/mod.rs: codex-rs/code-mode-protocol/src/description.rs
+crates/engine/src/profiles/mod.rs: codex-rs/code-mode-protocol/src/description.rs and codex-rs/ext/web-search/src/description.rs
   Modified: kept Codex's JavaScript name normalization, exec declaration wrapper and heading forms inside Razor's declaration type.
-src/tools/patch.rs: codex-rs/apply-patch/src/file_update.rs, codex-rs/apply-patch/src/seek_sequence.rs,
+  Selected the web instructions by model without the optional literature search extension.
+crates/engine/src/tools/patch.rs: codex-rs/apply-patch/src/file_update.rs, codex-rs/apply-patch/src/seek_sequence.rs,
   codex-rs/apply-patch/src/parser.rs and codex-rs/apply-patch/src/streaming_parser.rs
   Modified: condensed the replacement and line search into borrowed lines that keep each file's line endings, dropped the Unicode punctuation match, and rewrote the parser as one pass over the patch's lines.
-src/profiles/data/gpt.md: codex-rs/models-manager/models.json (GPT-6.1-sol instructions_template)
+crates/engine/src/profiles/data/gpt.md: codex-rs/models-manager/models.json (GPT-6.1-sol instructions_template)
   Modified: removed identity, personality, approval, compaction, skills and plugin passages.
-src/profiles/data/exec.md: codex-rs/code-mode-protocol/src/description.rs
+crates/core/src/persistent/mode.md: codex-rs/models-manager/models.json (GPT-6.3 Astra's persistent mode and time budget), at release rust-v0.179.0
+  Modified: named Razor's own tools, clock and background work in place of Codex's, and put the person's time in place of 24 hours that renew.
+crates/engine/src/profiles/data/persistent.md: codex-rs/models-manager/models.json (gpt-6.3-astra persistent_instructions
+  and persistent_turn_budget) and codex-rs/core/src/context/world_state/persistent_mode.rs (REPLACEMENT_NOTICE),
+  both from revision def35dcf1e9d26e96d542cbe87d9db15d088cb6b (release rust-v0.179.0), not the revision above
+  Modified: always opens with the replacement notice; fitted to one turn with a fixed deadline, a time and an optional token budget; replaced the passages on automations, sleep and the async message tool with Razor's rules on watches, helpers, background jobs and waiting.
+crates/engine/src/profiles/data/exec.md: codex-rs/code-mode-protocol/src/description.rs
   Modified: adapted the runtime and image helper descriptions and removed unsupported helpers.
-src/profiles/data/exec.lark: codex-rs/core/src/tools/code_mode/execute_spec.rs
-src/profiles/data/wait.md: codex-rs/core/src/tools/code_mode/wait_spec.rs
-src/profiles/data/imagegen.md: codex-rs/ext/image-generation/imagegen_description.md
+crates/engine/src/profiles/data/exec.lark: codex-rs/core/src/tools/code_mode/execute_spec.rs
+crates/engine/src/profiles/data/wait.md: codex-rs/core/src/tools/code_mode/wait_spec.rs
+crates/engine/src/profiles/data/imagegen.md: codex-rs/ext/image-generation/imagegen_description.md
   Modified: replaced tool names with placeholders.
-src/profiles/data/image-gen.json: codex-rs/ext/image-generation/src/tool.rs
+crates/engine/src/profiles/data/image-gen.json: codex-rs/ext/image-generation/src/tool.rs
   Modified: rendered the tool arguments as a JSON schema and added a namespace heading.
-src/profiles/data/web-run.md: codex-rs/ext/web-search/web_run_description.md
-src/profiles/data/web-run.json: codex-rs/codex-api/src/search.rs
+crates/engine/src/profiles/data/web-run.md: codex-rs/ext/web-search/web_run_description.md
+crates/engine/src/profiles/data/web-run-compact.md: codex-rs/ext/web-search/web_run_compact_description.md
+crates/engine/src/profiles/data/web-run.json: codex-rs/codex-api/src/search.rs and codex-rs/ext/web-search/src/schema.rs
   Modified: rendered the search arguments as a JSON schema and omitted literature_search_query.
-src/profiles/data/tools.json: codex-rs/core/src/tools/handlers/shell_spec.rs,
+crates/engine/src/profiles/data/tools.json: codex-rs/core/src/tools/handlers/shell_spec.rs,
   codex-rs/core/src/tools/handlers/apply_patch_spec.rs, and
   codex-rs/core/src/tools/handlers/view_image_spec.rs
   Modified: combined four Codex tool descriptions with Razor's tools and added Razor-specific shell details.
-src/profiles/data/results.json: codex-rs/ext/image-generation/src/artifact.rs
+crates/engine/src/profiles/data/results.json: codex-rs/ext/image-generation/src/artifact.rs
   Modified: changed placeholders and the final sentence of the image output hint.
 
 Upstream NOTICE:
@@ -40,7 +48,7 @@ This project includes code derived from [Ratatui](https://github.com/ratatui/rat
 Copyright (c) 2016-2022 Florian Dehau
 Copyright (c) 2023-2025 The Ratatui Developers
 
-The "Shared MCP Types" block in src/profiles/data/exec.md restates type declarations from the
+The "Shared MCP Types" block in crates/engine/src/profiles/data/exec.md restates type declarations from the
 Model Context Protocol schema, https://github.com/modelcontextprotocol/modelcontextprotocol,
 as Codex's description.rs carries them.
 Copyright (c) 2024-2025 Model Context Protocol a Series of LF Projects, LLC.
@@ -48,7 +56,7 @@ Licensed under the MIT License (its text is in LICENSE-MIT) or, for contribution
 relicensed, the Apache License 2.0 (see LICENSE-APACHE).
 
 packs/starter/skills/impeccable/ is the impeccable skill from https://github.com/pbakaus/impeccable,
-folder .agents/skills/impeccable at the revision its UPSTREAM file names, copied unmodified.
+folder .agents/skills/impeccable at the revision its UPSTREAM file names, with a shorter description.
 By Paul Bakaus and contributors, licensed under the Apache License 2.0 (its text is in that
 folder's LICENSE, beside impeccable's own NOTICE.md). It includes:
 - reference/ios.md and reference/android.md, distilled from
@@ -59,7 +67,18 @@ folder's LICENSE, beside impeccable's own NOTICE.md). It includes:
 
 packs/starter/skills/writing-for-agents/ and packs/starter/skills/grilling/ are adapted from
 https://github.com/mattpocock/skills (skills/productivity/writing-for-agents and
-skills/productivity/grilling), and the design vocabulary in packs/starter/skills/changing-code/
-follows its skills/engineering/codebase-design.
+skills/productivity/grilling). The design vocabulary in packs/starter/skills/review/design-terms.md
+follows its skills/engineering/codebase-design. The co-writing modes in packs/starter/skills/writing/modes/
+adapt its writing-fragments, writing-shape and writing-beats skills.
 Copyright (c) 2026 Matt Pocock, licensed under the MIT License (see LICENSE-MIT).
   Modified: rewritten for Razor's tools, with sections specific to other setups removed.
+
+src/meaning/public_centroids.f16 is a 16,384 × 64 float16 spherical k-means codebook trained on
+publicly licensed text:
+- OpenAssistant/oasst2 (https://huggingface.co/datasets/OpenAssistant/oasst2), licensed under the
+  Apache License 2.0 (see LICENSE-APACHE).
+- HuggingFaceFW/fineweb sample/10BT (https://huggingface.co/datasets/HuggingFaceFW/fineweb),
+  licensed under the Open Data Commons Attribution License v1.0 (ODC-By 1.0).
+- Encoded with mixedbread-ai/mxbai-edge-colbert-v0-32m
+  (https://huggingface.co/mixedbread-ai/mxbai-edge-colbert-v0-32m), licensed under the
+  Apache License 2.0 (see LICENSE-APACHE).
