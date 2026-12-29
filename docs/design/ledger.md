@@ -110,6 +110,8 @@ Inside one chat its own lines are read, newest first, and not asked of the word 
 
 ## What a receipt stands on
 
+The `chats` lookup shows `working` with the reason `a helper at work` both when only a helper is still working and when a parent's turn is open in `agent wait` for one, called directly or from a script. With no helper at work, or another call open beside the wait, it gives no reason.
+
 `razor receipt <session>` shows a job's words, commits and checks, and `razor why` goes from a line of code back to the words. Both are lookups over the views (`why.rs`), so they show a reader nothing a query would not. They read this server's own files and no copy, and a receipt of a chat that is not among them is refused with that reason. Where a chat was started from another server, `why` ends with the address of the line there, and a receipt leaves out what a helper on another server did, because a chat here can have the same name.
 
 The command line treats `file:line` as a file even when it is missing. A missing file is an error; a commit with nothing recorded about it is not.

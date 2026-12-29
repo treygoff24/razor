@@ -10,7 +10,7 @@ The caller is a `MailPeer`, never `Enrolled`, so it carries no person's authorit
 
 ## Receiving
 
-`[mail] resident` (machine settings only; a project's `.razor/config.toml` cannot set it) names the resident whose home session takes notes and questions. It reloads live. A question wakes it; a note waits until something else does ([waking](mail.md#waking-and-headers)). Unset or naming no configured resident, new mail is refused with 403. Mail addressed to another name is refused without naming anything local.
+`[mail] resident` (machine settings only; a project's `.razor/config.toml` cannot set it) names the resident whose home session takes notes and questions. It reloads live. A question wakes it; a note waits until something else does ([waking](mail.md#waking-and-headers)). Unset or naming no configured resident, new mail is refused with 403, while answers to this server's own questions still come back. Mail addressed to another name is refused without naming anything local.
 
 In order, a request:
 
@@ -22,11 +22,9 @@ The sender id becomes `<session>@<link>`. On a `--person` pair the person is thi
 
 ## Answers
 
-Not built: sending one. `message` refuses every answer to a question that came over a mail-only pair. The resident can send a note to `@<link>` instead; it reaches the asking server's own `[mail] resident`, not the session that asked, whose question stays open until that session withdraws it or the pair is removed. The receiving side below is built.
-
 An answer is routed by its question id alone, to the asking session, and admitted only if that session sent the question over this exact pair's key and it is still open. Each answer is single-use. A question is reserved before dialing (60-second lifetime, 256 server-wide, refused when full, never evicted) so a fast reply that beats the sender's `MailSent` line still matches; an early answer is remembered so the later line does not reopen it. The check runs once more just before the message is saved. Forged, replayed, concurrent, cross-pair, unknown-session, closed-root and cyber-session answers all get the same 403 sentence, so nobody can probe for sessions.
 
-A session holds at most 64 open questions over mail-only pairs.
+A session holds at most 64 open questions over mail-only pairs. The reverse holds too: an answer to a received question goes back to the key that asked, never to a new pair or full pair that took the same name, and is refused if that key is gone or the answer is addressed anywhere else, another agent on the same pair included. The address is the asker's id, never its name, which another agent can share. The chat's summary (`crates/shown`) keeps by which key each came, for its 64 newest unanswered questions.
 
 ## Sending
 
@@ -57,4 +55,4 @@ Every delivered message in either direction appends a `ServerBody::Mail` entry t
 
 The unit of trust is the paired server: its key decides the link, and a local `--person` decides the person. `from`, `project`, `external` and an unenrolled `person` are the sender's claims, shape-checked and sanitized as above.
 
-`Config` and `Resident` deny unknown fields, so a server needs this build before `[mail]` or `external = true` goes into its settings. An older server drops `mail_key` from `devices.json`, so the pair fails closed. Flow 88 covers mail-only pair scope and unmatched-answer refusal.
+`Config` and `Resident` deny unknown fields, so a server needs this build before `[mail]` or `external = true` goes into its settings. An older server drops `mail_key` from `devices.json`, so the pair fails closed. Flow 88 covers what a mail-only pair can reach, an answer's way back to the agent that asked, and the refusal of every other answer.

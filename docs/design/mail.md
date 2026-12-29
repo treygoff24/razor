@@ -54,6 +54,8 @@ The chat that asked decides (`may_answer_by_mail`, `crates/core/src/helpers.rs`)
 
 A chat's summary closes a question by the same lines as the core does, so no card stays when the question is settled. Lines from before this rule, where such mail did settle a question of his, close the card too. The record from before 2.0 (`crates/record`) does not: it stands for what 0.18.1 remembers, and `razor back` withdraws what that still shows.
 
+If a provider refuses the turn that took a question from an agent on this server or a fully paired one, Razor answers once on the recipient's behalf. The answer contains a fixed refusal notice, not the provider's words or any part of the work. It settles the question and waits for a sleeping server just as a refused helper's report does. It does not retry the work.
+
 ## Across machines: the servers call each other
 
 A message to an agent on another server is an act with a key (`Act::Mail`, `run/acts.rs`), saved in the sender's chat before it goes to `POST /v1/acts` and saved by the other side in the same save as the message. So a lost answer is asked after with the key: the sender then hears that it arrived, or that it never did and now cannot, and may be sent again. Starting a chat of its own there (`Act::StartTop`) and closing one (`Act::CloseTop`) go the same way, and the new chat and its first note are one save.
@@ -75,7 +77,7 @@ A message to an agent on another server is an act with a key (`Act::Mail`, `run/
 
 The sender reads one sentence per failure: no such agent, or several (named); no paired server by that name; that the server cannot be reached now, or did not say who has that name, so nothing was sent; for a note, that it is kept, or which id had that name last, and later that it was given up; that it never arrived and now cannot; or that it is not known yet. A note to several goes to all of them at once, except that four at most are on their way to one server, since a server takes only eight connections from another. Sixteen agents on a server that is off are answered for after about twenty seconds.
 
-**Trust.** Mail carries words, never authority or a sign-in; it runs under the receiving server's settings. There is no contact step and no block list. A full pairing gives the other server the person's full API authority, not mail alone. A mail-only pair ([mail-only.md](mail-only.md)) carries only text to the other server's `[mail] resident`.
+**Trust.** Mail carries words, never authority or a sign-in; it runs under the receiving server's settings. There is no contact step and no block list. A full pairing gives the other server the person's full API authority, not mail alone. A mail-only pair ([mail-only.md](mail-only.md)) carries only text to the other server's `[mail] resident` and answers to questions sent over that pair.
 
 ## Residents
 

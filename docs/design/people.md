@@ -100,6 +100,7 @@ Named targets are filtered first; device preferences and mutes apply after. No a
 | A thread failed or is out of its limit | Its payer |
 | A thread finishes | The devices that sent it input and are not showing it, and every device set to `all` |
 | A line tags a person | That person |
+| A task is filed for a person other than the filer | That person |
 | Questions are offered, the offer is accepted or withdrawn, or someone takes over | The other person in the exchange |
 | Someone stops a thread another person pays for | Its payer |
 | A resident is called into a channel by someone else | The person the resident answers for |

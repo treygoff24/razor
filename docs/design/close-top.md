@@ -21,11 +21,11 @@ The check runs just before the closing. Asked on the same server, the notice is 
 
 Wrap up admits the standard closing input with the line on top, so the target's model reads why; that text does not say the person asked, since an agent may have. Close now stops the turn as `/end` does. Either way the line is appended as a notice, and the caller's result is the line. Neither touches the person's draft.
 
-Programs have a guard of their own through [the `/done` reason form](done.md#programs), without `now` or `asked`. It refuses for the same open things, but not a resident's home or a resident's run.
+Programs use the same protection for a resident's home and a run that closes itself through [the `/done` reason form and `/close`](done.md#programs). They cannot use `asked` or the agent's `now` override.
 
 ## Closing itself
 
-An agent closes its own session the same way, with the same guard and the same line. Its own turn under way is no reason to refuse. A message it has not read is one, unless `asked`. A wrap up waits until the calling turn ends and then has a turn of its own. Close now stops the calling turn, with no further model call.
+An agent closes its own session the same way, with the same guard and the same line. Its own turn under way is no reason to refuse. A person's newer unread message refuses it ("Answer the new message before closing this session."), even when asked. Without `asked`, waiting input refuses it too. The person's unread input is checked in the save that closes or asks for wrap-up. A wrap up waits until the calling turn ends and then has a turn of its own. Close now stops the calling turn, with no further model call.
 
 ## Traps
 

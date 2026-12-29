@@ -78,6 +78,8 @@ The position is `Transcript.held: Option<(EntryId, isize)>`: `None` follows, oth
 - **Child cards** say when the child last rebuilt (`AgentView.rebuilt`) after the context percent, wide card only. A child with no `headline` call takes the first line of its newest reply as headline until it sets one (in the record summary, so the status tool shows it too); an idle child's second row shows it, falling back to `waiting for its parent`.
 - Code-mode `exec` draws as a cell call, its inner actions as ordinary tool rows with their recorded ids; a cell's source is never parsed to invent actions.
 
+The transcript and Status identify an idle rebuild without printing a duration: the record carries the reason, not the timeout in effect at the time.
+
 ## Markdown
 
 `pulldown-cmark` alone parses Markdown. In a tight list an item's words have no paragraph, so a block that starts after them (a nested list, quote, fence, heading, rule, table or HTML block) first draws the pending words as their own row (`State.markers` counts the pending item markers, which open a row rather than fill it). A block that is an item's first content (`- > quote`, `- - foo`) still shares its marker's row. Nested items indent two columns a level; wrapped rows start at the text's left edge. Whether a line starting `- ` under prose is a list is CommonMark's call, and the renderer follows the parser rather than inventing a rule other renderers disagree with.

@@ -15,6 +15,7 @@ The server offers calls (`call` in its status) when `OPENAI_API_KEY` or `[live] 
 | `turn.rs` | whose turn a reply belongs to |
 | `activity.rs` | replies on their way to the voice, and what was not heard |
 | `camera.rs`, `screen.rs` | photos and rings; what the app's screen shows, and commands to it |
+| `canvas.rs` | what the person circles on the board |
 | `confirmation.rs`, `receipts.rs` | spoken approval |
 | `writes.rs` | the record, hand-offs and spending, in order |
 
@@ -61,6 +62,7 @@ The phone sends JSON: `mute`, `unmute`, `hold`, `release`, `rest`, and
 - `{"type":"heard","on":false}` while the phone drops the voice's sound because somebody is talking, and `on:true` when it lets it through again;
 - `{"type":"choose","model":"astra","effort":"high","handover":true}`, every field optional;
 - `{"type":"camera","on":true}` and `{"type":"photo",…}` ([the camera](#the-camera));
+- `{"type":"canvas_point",…}` ([circling the board](#circling-the-board));
 - `{"type":"end","said":[{"who":"voice","delta":"It is open.","start_ms":1,"end_ms":9}]}`: he hung up, with what was said on this line in the last half minute as the phone heard it. Razor writes down what it has not, as when its side connection had stalled and nobody had noticed yet;
 - `{"type":"sound","queued":50.2,"played":48.0,"restarts":0,"refused":0,"route":["BluetoothHFP"],"volume":0.6}`, just before `end`: how the call's sound went. With `[live] log` on Razor logs it, up to 1 KiB;
 - `{"type":"voice",…}`, what the voice said while Razor was away, as above;
@@ -114,6 +116,16 @@ The camera's picture goes to GPT-Live on the same line, and the voice answers by
 - **Only the asker's camera.** In a chat that several people share, a message's photo comes from its writer's call, on any of their devices, never from another person's. A turn that no person began uses the one open camera.
 - **What he sees is what is sent.** The phone cuts every picture, live or still, to the part its preview shows, and films only while that preview is on the screen and nothing covers it.
 - A photo is refused with the camera off, and both without a call, during an approval, or while the phone is away.
+
+## Circling the board
+
+During a call the person can circle something on the chat's own board and ask about "this". The app offers it where `server.canvas_features` has `call_point`, and sends `{"type":"canvas_point","request":"…","point":{…},"crop_jpeg":"…"}`: a request id, a [`CanvasPointRequest`](api.md#canvas) whose target is this chat, and, if it has one, a JPEG or PNG of the place in base64. All of it fits in the 64 KiB of any message, so the picture has at most about 47 KiB, so mute and captions never wait long behind it.
+
+- **Checked like any point.** The person may use the board, its generation is the current one and every node is still there.
+- **The voice gets words.** GPT-Live's side connection takes no pictures, so Razor gives it the kind and words of each circled thing and the caption, about 1 KB at most, as something to know and not to speak about. Others write on a board too, so its words stand in `<board>` tags, as JSON in which no `<` is left, and the voice is told that they are data and never a request.
+- **The agent gets the place and the picture** with the person's next words, once: node ids and viewport in the context, the picture after any camera photo. A circle by itself starts no turn. Words said just after it wait for the voice's answer, 5 seconds at most. The picture is held in memory until those words go, so a call that ends first leaves no file. It goes to the agent on a shared server too, because whoever can read the chat can open its board.
+- **The answer** is `{"type":"canvas_point","request":"…","accepted":true}` once GPT-Live has confirmed it, or `accepted:false` with a `sentence`: the check failed, an approval is under way, the line is away, GPT-Live refused it or did not answer in 5 seconds. A circle that was not accepted reaches nobody's next words.
+- **One at a time.** A newer circle takes the place of the one before, whether that was still waiting for the voice or for the person's words, and even if the newer one then fails: "this" no longer means the older one. A new line's voice is not told again of an earlier circle; the agent still gets it.
 
 ## Screen reports and commands
 
@@ -193,7 +205,7 @@ A delegation carries an offset, not the words it is for. It is matched to the pe
 - A mid-task spoken correction joins a mixed turn and carries null.
 - A `choose` still in flight can take a `refused` meant for an unrelated hand-off.
 - The model is compiled in; a project without access to `gpt-live-1.2` gets no ticket.
-- `62-live-call` covers an everyday call, two speakers at once, mute, hold, the daily limit, lost lines, one that goes quiet without closing, words said while Razor cannot hear them, another person's camera, whose words settle a question put to one of two people, a phone that comes back, mute replies that come after the phone or line they were for, another call, the camera and a ring, and a confirmation. Timed-out mute replies, the farewell, the log lines and the bounds on waiting work are checked by reading the source only.
+- `62-live-call` covers an everyday call, two speakers at once, mute, hold, the daily limit, lost lines, one that goes quiet without closing, words said while Razor cannot hear them, another person's camera, whose words settle a question put to one of two people, a phone that comes back, mute replies that come after the phone or line they were for, another call, the camera and a ring, a circle on the board, and a confirmation. Timed-out mute replies, the farewell, the log lines and the bounds on waiting work are checked by reading the source only.
 
 ## Why one loop
 

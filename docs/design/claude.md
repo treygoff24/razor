@@ -138,13 +138,21 @@ share this path.
 
 **Expiry.** A result's `credential_expires_at` is the end of a stored
 claude.ai login's refresh chain; tokens from the environment and API keys
-send none. The bridge passes it on, and the server does nothing with it.
+send none. Within three days of it, the server's own sign-in raises the
+`ClaudeSignIn` notice; a named payer's gets a log line instead, because
+status notices reach every person. The remedy sentence has one owner,
+`claude::SIGN_IN`.
 
 **Refusals.** `turn_end`'s reason is the result's `terminal_reason`, except
 that `api_error` gives way to the last assistant message's typed `error`; no
 message text is matched. `authentication_failed` (signed out, or a refused
 or revoked token) and `oauth_org_not_allowed` close the conversation and end
-the attempt as `SignInFailed`, with no server restart. The pool's published
+the attempt as `SignInFailed`, with no server restart, and the turn keeps
+Claude's own words. `oauth_org_not_allowed` also marks its slot refused
+(below), since the CLI goes on calling that login signed in.
+`authentication_failed` marks nothing: a good login whose token ran out while
+it could not be renewed gets a 401 too. When the lab refuses to renew a login
+the CLI empties it, and the look before the next request finds that. The pool's published
 sign-in status, which helper defaults read, stays signed in while any plan
 slot is eligible. The CLI
 also reports an HTTP 403 as `authentication_failed`, but a 403 is the network
@@ -236,14 +244,22 @@ otherwise send a vault worker's or a local model's requests to the proxy.
 
 **Refusals and moves.** Before a one-shot request the slot's sign-in is read
 again, and one that has changed or gone is marked refused, so Auto skips it
-until a read finds it signed in again. A slot refused in a chat is passed over
-for the rest of that turn only. A `mismatch` from the bridge means that somebody else is
+until a read finds it signed in again. In a chat `oauth_org_not_allowed` marks
+the slot too, unless it is the payer's only usable one: that goes on being
+asked, so the person keeps Claude's own words and it works once they have paid.
+A slot refused in a chat for any other reason is passed over for the rest of
+that turn only. A `mismatch` from the bridge means that somebody else is
 signed in there now. The bridge looks before each request, so this one never
 left: the route reads the payer's pool again and ends the attempt as
 `NeverLeft`, and the same messages go again: once as they are, then once from
 a page. A third time ends the turn.
 A start that fails while Razor is stopping counts as `NeverLeft` too, because the
 stop can cut off the check of its files.
+
+The server's status warns about the earliest reported credential expiry
+within three days among its currently eligible slot generations. A report
+from one slot cannot clear another's warning; a retired generation stops
+contributing. Named payers' expiry warnings stay in the local server log.
 
 **Moving accounts.** Every plan slot shares Slot 1's `projects`, so a chat
 that moves between plan slots of one payer keeps its conversation, also in the
@@ -335,6 +351,10 @@ one whose conversation was replaced or closed.
   either switch to something other than true. It cannot see Mac
   configuration profiles, Windows registry policy, uncached server-managed
   settings or edits after the check.
+- **Helpers** get `CLAUDE_CODE_SILENT_TURN_REMINDER=false`, since a parent
+  reads its helper's report, not what it writes on the way. Other
+  conversations keep the CLI's default, which reminds some models to write to
+  the user.
 - **Hooks block on failure** (`onFailure: 'block'`): a callback that throws
   refuses the call or stops the batch, where by default the CLI treated its
   answer as empty and ran the call unadmitted.
@@ -376,6 +396,10 @@ one whose conversation was replaced or closed.
   and all after them until they are. No call steps
   aside for a person's message: the CLI allows that only without a
   `PostToolBatch` hook, and every conversation registers one.
+- **Scripts.** In code mode the route runs top-level `exec` and `wait`; calls
+  from a cell go to the runner, outside the SDK's tool batch, and their results
+  go back into the cell. When a cell stops waiting, its calls that can go on as
+  jobs do; when the cell ends, its commands can go on too.
 - **The end of a batch is Razor's to use.** That hook asks Razor at the end of
   every batch whether more is to go in (`side_boundary`) and holds the CLI
   until it hears. Where a send that closed this batch has left, all that waited

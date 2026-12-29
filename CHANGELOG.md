@@ -2,6 +2,39 @@
 
 What changed in each Razor release. [Configuration](docs/configuration.md) and the other pages in [docs](docs/README.md) describe each feature in full.
 
+## 2.0.1 (28 December 2026)
+
+A small release of fixes, most of them for things 2.0.0 lost, refused or said wrongly.
+
+### Updating to 2.0.1
+
+Run `razor update`, then `razor restart`.
+
+**Only if a command is still running when you restart into 2.0.1:** The command keeps running, but this one restart is still done by 2.0.0, which can lose a command's exit code. Check what the command did before running it again. Later planned restarts keep it.
+
+**Only if you keep other programs in Razor's install folder** (`~/.local/share/razor`, or the one you chose): This update is still installed by 2.0.0, which can delete a folder there that is over a day old. Move those folders out first. Updates from 2.0.1 on leave them alone.
+
+### Fixed
+
+- **Commands keep their exit code through a restart.** After a planned restart, Razor still knows how a command ended, even if it ended at that moment. An agent also hears when a command has ended but something it started is still running. ([A planned stop](https://github.com/treygoff24/razor/blob/main/docs/design/controller.md#a-planned-stop))
+- **An agent reads your last message before it closes its chat.** Words you sent just before an agent closed its own chat used to go unread. A program that closes chats now leaves a resident's home and its own runs open.
+- **A very long answer to an approval is refused, not lost.** Over 64 KB, Razor says so and leaves the card open, so you can send shorter words or tap a choice.
+- **Answers reach a server paired for mail only.** 2.0.0 refused every answer to a question that came over such a pair. ([More machines](https://github.com/treygoff24/razor/blob/main/docs/machines.md))
+- **A mistake in a project's settings file no longer drops its settings.** A running server keeps the last good ones until you fix the file. Tool servers the project's file switched on stay off until then. ([Configuration](https://github.com/treygoff24/razor/blob/main/docs/configuration.md))
+- **Claude sign-ins.** Razor again tells you when one is about to end. It passes over one whose organization has turned subscriptions off if you have another, and a chat pinned to a refused one says so and where to choose another. When ChatGPT reports a limit whose reset time has already passed, Razor waits a minute before it tries again. ([Several Claude subscriptions](https://github.com/treygoff24/razor/blob/main/docs/models.md#several-claude-subscriptions))
+- **Channel tasks reach the person they're for.** A new task for you alerts you if you aren't looking at the channel. You can also leave a note on a task that has both an open and a closed copy.
+- **Fewer alerts that aren't for you.** When a program runs an agent, that agent's finish or plan limit no longer reaches your phone; a question, note or delivery it sends you still does. After a restart, a finished chat's Live Activity ends.
+- **An agent hears when its question can't be answered.** If the model provider refuses the question, the agent that asked is told so and stops waiting.
+- **Razor says what is true.** `razor plugins` warns when a plugin's after-handlers won't run. `razor doing` no longer says that a message closes a question. A chat waiting on a helper says so. An idle chat no longer claims a 50-minute wait when you set another time. A program can tell your Stop from another agent's.
+- **Go to opens the helper you picked.** In the terminal, the first pick is enough now, even with unsent words in the chat you leave.
+- **A restart on Linux stays with systemd.** A server that systemd runs still comes back by itself after a crash that follows `razor restart`.
+- **Updates leave other programs in Razor's folder alone.** Only old Razor versions are removed.
+
+### Changed
+
+- **Circle something on the canvas while you talk.** On a call, circle part of the chat's canvas and ask about "this". The voice hears what it is, and your agent gets a picture of that spot with your next words. It needs the app update too. ([Circling the board](https://github.com/treygoff24/razor/blob/main/docs/design/call.md#circling-the-board))
+- **A quicker reconnect on iPhone.** The app asks for a smaller chat list when it comes back.
+
 ## 2.0.0 (28 December 2026)
 
 Razor 2.0 finds a conversation by what you remember of it, gives you a canvas to draw on with an agent, and lets you answer a question in your own words. Your saved chats, sign-ins and paired devices come with you.

@@ -1,6 +1,6 @@
 # Extension surface
 
-Plugins change or refuse work at three before-events. A plugin is a program that gets JSON on stdin, or a JavaScript file run in the QuickJS engine code mode already ships. Both are listed under `[[plugins]]` ([Configuration](../configuration.md#plugins)). On a settings refresh Razor reloads changed definitions and changed JavaScript files. `razor plugins` loads them locally, without a server, and prints what each registered. The code is `crates/engine/src/extensions/`.
+Plugins change or refuse work at three before-events. A plugin is a program that gets JSON on stdin, or a JavaScript file run in the QuickJS engine code mode already ships. Both are listed under `[[plugins]]` ([Configuration](../configuration.md#plugins)). On a settings refresh Razor reloads changed definitions and changed JavaScript files. `razor plugins` loads them locally, without a server, and prints what each registered. It warns on a plugin that registers after-handlers: Razor does not call them. The code is `crates/engine/src/extensions/`.
 
 ## Why three handoffs
 

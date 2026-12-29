@@ -124,6 +124,8 @@ The session's stream is the transcript; the status stream is the present.
 
 ### The status stream
 
+With `compact=true`, the server compresses individual status lines after choosing the rows for this reader, never the whole stream. It tries zlib level 1 above 4 KiB through the phone's 1 MiB line limit, keeping the wrapper only when it saves bytes. A heartbeat or a small update never waits for another line to fill a block.
+
 `GET /status` has no cursor. It opens with `agents {agents, config, notices, brand, servers, …}`, a row for every session in the live list, then sends `agent` rows (each replacing the client's row for that session) and the other lines in [scripting](../scripting.md#other-status-lines).
 
 - After a lag, when a session leaves the list, or when the config error or a notice changes, `agents` is sent whole again. An app (`ticks` with `local`) takes a whole list as a new connection, so to it a session that joins is one `agent` row, with the `server` line after it when it is a resident's, and those that only left go together 45 seconds after the first; what was deleted or hidden goes at once. A change on a paired server is that server's own `server` line, which an app matches by `id`, so a peer has its `id` from the start, before it first answers. A whole list follows only when a server is added or removed; while a chat here has a helper elsewhere, one follows within the same 45 seconds, because an app reads a parent again only on a whole list. The snapshot and its subscription are taken together, so no change falls between them.
@@ -200,7 +202,7 @@ The meeting routes under `/sessions/{id}/meetings/{meeting}` sit after the forwa
 
 Use the owning server directly. The prefix below is `/v1/sessions/{id}/canvas`, `/v1/channels/{id}/canvas` or `/v1/boards/{id}/canvas`, mounted **after** paired forwarding. No remote suffix, program key, server pair or vault. Existing shared authority applies; a channel's Shown to list is not an ACL. Named people are identified from enrollment; the unnamed owner is shared across devices without a person. An executing agent never supplies an actor or room. See [canvas](canvas.md) for locking, recovery and layout.
 
-`GET /v1/status` says `server.canvas: true` on a server that keeps canvases (a vault does not) and lists what they can do in `server.canvas_features`: `core`, `text`, `zone_title`, `card_color`, `shape_text`, `connector_style`, `z_order`, `lock`, `pooled_undo`, `agent_upload`, `ink`, `mark`, `point_voice`, `point_crop`, `board_crop`, `camera_turns`, `boards` (the routes below), `web_frame_url`, `web_frame_bundle`, `web_frame_dev_server`, `web_frame_unleashed` and `model3d`. Both are left out when false or empty. An app shows each only where its name is listed.
+`GET /v1/status` says `server.canvas: true` on a server that keeps canvases (a vault does not) and lists what they can do in `server.canvas_features`: `core`, `text`, `zone_title`, `card_color`, `shape_text`, `connector_style`, `z_order`, `lock`, `pooled_undo`, `agent_upload`, `ink`, `mark`, `point_voice`, `point_crop`, `board_crop`, `call_point` ([circling during a call](call.md#circling-the-board)), `camera_turns`, `boards` (the routes below), `web_frame_url`, `web_frame_bundle`, `web_frame_dev_server`, `web_frame_unleashed` and `model3d`. Both are left out when false or empty. An app shows each only where its name is listed.
 
 ### Standalone boards
 

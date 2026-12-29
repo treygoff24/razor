@@ -73,7 +73,7 @@ Settings about you or the machine may be set only in your own file, `~/.razor/co
 - Most changes apply at the next turn. While Razor decides who may act on a capture or an answer, a save that changes people, residents or the home agent waits as a whole. Razor reads the files again after the decision; if you edit them again in the meantime, only the later save remains.
 - A plugin you add or change is loaded, a network setting takes hold and the notice about a broken file appears within about a second of the save, or later while a plugin is slow to load; a message sent before then is answered without the new plugin.
 - A key saved, changed or removed in `keys.toml` applies at the next model request, live call or web search, and to a program that Razor starts from then on ([Keys](#keys)).
-- A file that does not parse, names an unknown key, or holds a wrong value, is ignored. Of your file and the pack's Razor keeps the last good settings, one reading shared by the server and all open sessions. A project's file has no effect until it is mended, and a wrong value in either of its two files sets both aside. For your file and the pack's, the terminal app's status pane and `server.log` name the file and the problem and say that the invalid settings were not applied and the server would not start again until they are fixed. Your `notify` program hears the status's error text (these settings errors, a network key or plugin error) once each time it appears, changes or clears ("The settings error is fixed."), starting with the server's name; an unchanged re-read sends nothing.
+- A file that does not parse, names an unknown key, or holds a wrong value, is ignored, and Razor keeps that file's last good settings, so a mistake in one of a project's two files leaves the other as it is. The MCP servers that a project's file switches on are the exception: they stay off until the file is mended, because the edit with the mistake may have been the one that switched a server off. After a restart there is no earlier reading, and a project's file that is wrong then has no effect until it is mended. For your file and the pack's, the terminal app's status pane and `server.log` name the file and the problem and say that the invalid settings were not applied and the server would not start again until they are fixed. Your `notify` program hears the status's error text (these settings errors, a network key or plugin error) once each time it appears, changes or clears ("The settings error is fixed."), starting with the server's name; an unchanged re-read sends nothing.
 - A server whose own file or pack is broken does not start, and `server.log` says why. So `razor restart` first runs `razor config get model` for this home with the program its next start runs: the one its service runs, as systemd reports it or as the launchd file names it, otherwise the selected build. That reads the settings and `keys.toml`; while either is broken, or that program cannot be found or run, it prints why and leaves the running server as it was. An update likewise selects no version that cannot read your settings and `keys.toml` ([Troubleshooting](troubleshooting.md#updating)).
 - A settings file is at most 1 MiB.
 
@@ -183,7 +183,7 @@ Many actions sit behind a prefix, as in tmux: press backtick (`` ` ``) or Ctrl-B
 | `Tab` / Shift-Tab | `switch` / `left` | Moves the keys to the next / previous part |
 | `H` / `L` | `narrower` / `wider` | Narrows / widens the agents list |
 | `w`, `b` or `s` | `list.open` | Opens or closes the agents list |
-| `g` | `goto` | Opens Go to, as `/goto` does: find any agent or past conversation and open it. While words you just typed are still being saved, picking another session's helper opens that session instead; pick the helper again. `/goto <words>` starts with those words |
+| `g` | `goto` | Opens Go to, as `/goto` does: find any agent or past conversation and open it. `/goto <words>` starts with those words |
 | `o` | `waiting` | Opens the oldest question waiting for you, else what the status chip opens |
 | `[` | `browse` | Browses the click targets from the first, as Tab does: `j`/`k` or the arrows move, Enter opens, Esc leaves |
 | Up / Down | `previous_reply` / `next_reply` | Selects the agent's reply above or below on screen |
@@ -662,7 +662,7 @@ before = ["call"]
 | `file` | required | The plugin's file. |
 | `before` | `[]` | The events a program sees before they happen, and may change or refuse: `prompt` (a conversation's system prompt as it opens), `input` (a message before it is recorded), `call` (a tool call before it runs). |
 | `fail_open` | `false` | Makes this plugin's input hook advisory. It can return `{"context":"…"}` for the model without changing the sender's message. Errors or exhaustion of the advisory chain's 100 ms limit leave the message alone. Has no effect on other hooks. |
-| `after` | `[]` | Kinds of record entry. Accepted, but Razor 2.0 shows a plugin nothing after it is written, so it has no effect. |
+| `after` | `[]` | Kinds of record entry. Accepted, but the handlers are not called; `razor plugins` warns on each plugin that registers them. |
 
 ### Always-on agents
 

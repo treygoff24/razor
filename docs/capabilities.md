@@ -94,7 +94,7 @@ What this Razor can do, one line each: what it does, when you would want it, and
 
 - **MCP servers.** `razor mcp add <name> --scope global|project|private --config '<JSON>'`, effective next turn, OAuth sign-in included; `razor mcp import <file>` previews servers from Claude Code, Codex or OpenCode ([Configuration](configuration.md#mcp-servers)).
 - **Script tools.** `[tools.<name>]` turns a command that reads JSON on stdin and prints its result into a tool ([Configuration](configuration.md#script-tools)).
-- **Plugins and hooks.** `[[plugins]]` programs or JavaScript files see a prompt, input or tool call before it happens and may change or refuse it ([Configuration](configuration.md#plugins), [Extension surface](design/extensions.md)).
+- **Plugins and hooks.** `[[plugins]]` programs or JavaScript files see a prompt, input or tool call before it happens and may change or refuse it. Razor does not call after-handlers; `razor plugins` says so when a plugin registers them ([Configuration](configuration.md#plugins), [Extension surface](design/extensions.md)).
 - **A software factory on Home.** `[factory]` names a program whose account of what is being built, ready and waiting the apps show ([Configuration](configuration.md#a-software-factory)).
 - **Local services.** `[services.<name>]` lets enrolled devices reach a local HTTP service at `/v1/services/<name>` ([Configuration](configuration.md#local-services)).
 - **Skills.** A folder with a `SKILL.md`, loaded by name with `skill`; put a new one at `~/.agents/skills/<name>/SKILL.md` ([Configuration](configuration.md#the-system-prompt-and-skills)).
